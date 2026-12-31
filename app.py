@@ -20,6 +20,19 @@ def init_db():
         )
     ''')
 
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS torneos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre_torneo TEXT,
+            premio TEXT,
+            fecha TEXT,
+            modalidad TEXT,
+            cantidad TEXT,
+            organizador TEXT,
+            telefono TEXT
+        )
+    ''')
+
     conn.commit()
     conn.close()
 
@@ -36,9 +49,12 @@ def inicio():
     c.execute("SELECT zona, COUNT(*) FROM jugadores GROUP BY zona")
     conteo = c.fetchall()
 
+    c.execute("SELECT * FROM torneos")
+    torneos = c.fetchall()
+
     conn.close()
 
-    return render_template('index.html', jugadores=jugadores, conteo=conteo)
+    return render_template('index.html', jugadores=jugadores, conteo=conteo, torneos=torneos)
 
 @app.route('/registrar', methods=['POST'])
 def registrar():
@@ -54,6 +70,25 @@ def registrar():
     c = conn.cursor()
     c.execute("INSERT INTO jugadores (nick, id_free, clan, nombre, zona, categoria, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)",
               (nick, id_free, clan, nombre, zona, categoria, telefono))
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for('inicio'))
+
+@app.route('/agregar_torneo', methods=['POST'])
+def agregar_torneo():
+    nombre_torneo = request.form['nombre_torneo']
+    premio = request.form['premio']
+    fecha = request.form['fecha']
+    modalidad = request.form['modalidad']
+    cantidad = request.form['cantidad']
+    organizador = request.form['organizador']
+    telefono = request.form['telefono']
+
+    conn = sqlite3.connect('jugadores.db')
+    c = conn.cursor()
+    c.execute("INSERT INTO torneos (nombre_torneo, premio, fecha, modalidad, cantidad, organizador, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)",
+              (nombre_torneo, premio, fecha, modalidad, cantidad, organizador, telefono))
     conn.commit()
     conn.close()
 
