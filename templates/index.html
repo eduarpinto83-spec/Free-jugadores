@@ -15,6 +15,9 @@
             text-align: center;
             color: #ff9800;
         }
+        h2 {
+            color: #ffb74d;
+        }
         .caja {
             background: #1e1e1e;
             padding: 20px;
@@ -40,11 +43,14 @@
             font-size: 16px;
             font-weight: bold;
         }
-        .jugador {
+        .jugador, .torneo {
             background: #2a2a2a;
             padding: 15px;
             margin: 10px 0;
             border-radius: 8px;
+        }
+        .torneo {
+            border-left: 5px solid #ff9800;
         }
         .contador {
             background: #ff9800;
@@ -61,7 +67,7 @@
     <div class="caja">
         <h1>🎮 Free Jugadores</h1>
 
-        <h2>📝 Registro</h2>
+        <h2>📝 Registro Jugador</h2>
         <form action="/registrar" method="POST">
             <input type="text" name="nick" placeholder="🎮 Nick" required>
             <input type="text" name="id_free" placeholder="🆔 ID Free" required>
@@ -86,6 +92,28 @@
     </div>
 
     <div class="caja">
+        <h2>🏆 Publicar Torneo</h2>
+        <form action="/agregar_torneo" method="POST">
+            <input type="text" name="nombre_torneo" placeholder="🏆 Nombre del torneo" required>
+            <input type="text" name="premio" placeholder="🎁 Premio" required>
+            <input type="date" name="fecha" required>
+
+            <select name="modalidad" required>
+                <option value="">Elegí modalidad</option>
+                <option value="Solo">👤 Solo</option>
+                <option value="Dúo">👥 Dúo</option>
+                <option value="Escuadra">🛡️ Escuadra</option>
+            </select>
+
+            <input type="text" name="cantidad" placeholder="👥 Cantidad de jugadores" required>
+            <input type="text" name="organizador" placeholder="👤 Organizador" required>
+            <input type="text" name="telefono" placeholder="📞 Teléfono" required>
+
+            <button type="submit">Publicar Torneo</button>
+        </form>
+    </div>
+
+    <div class="caja">
         <h2>📊 Jugadores por zona</h2>
 
         {% for zona, cantidad in conteo %}
@@ -94,6 +122,24 @@
             </div>
         {% else %}
             <p>No hay datos todavía.</p>
+        {% endfor %}
+    </div>
+
+    <div class="caja">
+        <h2>🏆 Torneos publicados</h2>
+
+        {% for torneo in torneos %}
+            <div class="torneo">
+                <strong>🏆 {{ torneo[1] }}</strong>
+                <p>🎁 Premio: {{ torneo[2] }}</p>
+                <p>📅 Fecha: {{ torneo[3] }}</p>
+                <p>🎮 Modalidad: {{ torneo[4] }}</p>
+                <p>👥 Cantidad: {{ torneo[5] }}</p>
+                <p>👤 Organizador: {{ torneo[6] }}</p>
+                <p>📞 {{ torneo[7] }}</p>
+            </div>
+        {% else %}
+            <p>Todavía no hay torneos.</p>
         {% endfor %}
     </div>
 
