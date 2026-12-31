@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Jugadores</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #121212;
+            color: white;
+        }
+        h1 {
+            text-align: center;
+            color: #ff9800;
+        }
+        .caja {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: none;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #ff9800;
+            color: black;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .jugador {
+            background: #2a2a2a;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+        .contador {
+            background: #ff9800;
+            color: black;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="caja">
+        <h1>🎮 Free Jugadores</h1>
+
+        <h2>📝 Registro</h2>
+        <form action="/registrar" method="POST">
+            <input type="text" name="nick" placeholder="🎮 Nick" required>
+            <input type="text" name="nombre" placeholder="👤 Nombre" required>
+            <input type="text" name="zona" placeholder="📍 Zona / Localidad" required>
+
+            <select name="categoria" required>
+                <option value="">Elegí categoría</option>
+                <option value="Bronce">🥉 Bronce</option>
+                <option value="Plata">🥈 Plata</option>
+                <option value="Oro">🥇 Oro</option>
+                <option value="Platino">💎 Platino</option>
+                <option value="Diamante">🔷 Diamante</option>
+                <option value="Heroico">🦸 Heroico</option>
+                <option value="Gran Maestro">👑 Gran Maestro</option>
+            </select>
+
+            <input type="text" name="telefono" placeholder="📞 Teléfono" required>
+            <button type="submit">Registrarme</button>
+        </form>
+    </div>
+
+    <div class="caja">
+        <h2>📊 Jugadores por zona</h2>
+
+        {% for zona, cantidad in conteo %}
+            <div class="contador">
+                📍 {{ zona }}: {{ cantidad }} jugador(es)
+            </div>
+        {% else %}
+            <p>No hay datos todavía.</p>
+        {% endfor %}
+    </div>
+
+    <div class="caja">
+        <h2>👥 Jugadores registrados</h2>
+
+        {% for jugador in jugadores %}
+            <div class="jugador">
+                <strong>🎮 {{ jugador[1] }}</strong>
+                <p>👤 {{ jugador[2] }}</p>
+                <p>📍 {{ jugador[3] }}</p>
+                <p>🏆 {{ jugador[4] }}</p>
+                <p>📞 {{ jugador[5] }}</p>
+            </div>
+        {% else %}
+            <p>Todavía no hay jugadores.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
