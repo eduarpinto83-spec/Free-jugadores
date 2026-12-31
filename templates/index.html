@@ -64,6 +64,8 @@
         <h2>📝 Registro</h2>
         <form action="/registrar" method="POST">
             <input type="text" name="nick" placeholder="🎮 Nick" required>
+            <input type="text" name="id_free" placeholder="🆔 ID Free" required>
+            <input type="text" name="clan" placeholder="👥 Clan" required>
             <input type="text" name="nombre" placeholder="👤 Nombre" required>
             <input type="text" name="zona" placeholder="📍 Zona / Localidad" required>
 
@@ -101,10 +103,12 @@
         {% for jugador in jugadores %}
             <div class="jugador">
                 <strong>🎮 {{ jugador[1] }}</strong>
-                <p>👤 {{ jugador[2] }}</p>
-                <p>📍 {{ jugador[3] }}</p>
-                <p>🏆 {{ jugador[4] }}</p>
-                <p>📞 {{ jugador[5] }}</p>
+                <p>🆔 ID: {{ jugador[2] }}</p>
+                <p>👥 Clan: {{ jugador[3] }}</p>
+                <p>👤 {{ jugador[4] }}</p>
+                <p>📍 {{ jugador[5] }}</p>
+                <p>🏆 {{ jugador[6] }}</p>
+                <p>📞 {{ jugador[7] }}</p>
             </div>
         {% else %}
             <p>Todavía no hay jugadores.</p>
