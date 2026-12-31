@@ -11,6 +11,8 @@ def init_db():
         CREATE TABLE IF NOT EXISTS jugadores (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             nick TEXT,
+            id_free TEXT,
+            clan TEXT,
             nombre TEXT,
             zona TEXT,
             categoria TEXT,
@@ -31,7 +33,6 @@ def inicio():
     c.execute("SELECT * FROM jugadores")
     jugadores = c.fetchall()
 
-    # Contar por zona
     c.execute("SELECT zona, COUNT(*) FROM jugadores GROUP BY zona")
     conteo = c.fetchall()
 
@@ -42,6 +43,8 @@ def inicio():
 @app.route('/registrar', methods=['POST'])
 def registrar():
     nick = request.form['nick']
+    id_free = request.form['id_free']
+    clan = request.form['clan']
     nombre = request.form['nombre']
     zona = request.form['zona']
     categoria = request.form['categoria']
@@ -49,8 +52,8 @@ def registrar():
 
     conn = sqlite3.connect('jugadores.db')
     c = conn.cursor()
-    c.execute("INSERT INTO jugadores (nick, nombre, zona, categoria, telefono) VALUES (?, ?, ?, ?, ?)",
-              (nick, nombre, zona, categoria, telefono))
+    c.execute("INSERT INTO jugadores (nick, id_free, clan, nombre, zona, categoria, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)",
+              (nick, id_free, clan, nombre, zona, categoria, telefono))
     conn.commit()
     conn.close()
 
