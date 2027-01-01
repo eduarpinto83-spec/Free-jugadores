@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Aprobaciones</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #121212;
+            color: white;
+        }
+        h1 {
+            text-align: center;
+            color: #ff5722;
+        }
+        .caja {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+        .item {
+            background: #2a2a2a;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+        a {
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 5px 3px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+        }
+        .aprobar {
+            background-color: #4caf50;
+        }
+        .rechazar {
+            background-color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="caja">
+        <h1>🔐 Panel Admin</h1>
+
+        <h2>👥 Jugadores pendientes</h2>
+
+        {% for jugador in jugadores %}
+            <div class="item">
+                <strong>🎮 {{ jugador[1] }}</strong>
+                <p>🆔 ID: {{ jugador[2] }}</p>
+                <p>👥 Clan: {{ jugador[3] }}</p>
+                <p>👤 {{ jugador[4] }}</p>
+                <p>📍 {{ jugador[5] }}</p>
+                <p>🏆 {{ jugador[6] }}</p>
+                <p>📞 {{ jugador[7] }}</p>
+
+                <a href="/aprobar_jugador/{{ jugador[0] }}" class="aprobar">✅ Aprobar</a>
+                <a href="/rechazar_jugador/{{ jugador[0] }}" class="rechazar">❌ Rechazar</a>
+            </div>
+        {% else %}
+            <p>No hay jugadores pendientes.</p>
+        {% endfor %}
+    </div>
+
+    <div class="caja">
+        <h2>🏆 Torneos pendientes</h2>
+
+        {% for torneo in torneos %}
+            <div class="item">
+                <strong>🏆 {{ torneo[1] }}</strong>
+                <p>🎁 Premio: {{ torneo[2] }}</p>
+                <p>📅 Fecha: {{ torneo[3] }}</p>
+                <p>🎮 Modalidad: {{ torneo[4] }}</p>
+                <p>👥 Cantidad: {{ torneo[5] }}</p>
+                <p>👤 Organizador: {{ torneo[6] }}</p>
+                <p>📞 {{ torneo[7] }}</p>
+
+                <a href="/aprobar_torneo/{{ torneo[0] }}" class="aprobar">✅ Aprobar</a>
+                <a href="/rechazar_torneo/{{ torneo[0] }}" class="rechazar">❌ Rechazar</a>
+            </div>
+        {% else %}
+            <p>No hay torneos pendientes.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
