@@ -16,7 +16,8 @@ def init_db():
             nombre TEXT,
             zona TEXT,
             categoria TEXT,
-            telefono TEXT
+            telefono TEXT,
+            estado TEXT DEFAULT 'pendiente'
         )
     ''')
 
@@ -29,7 +30,8 @@ def init_db():
             modalidad TEXT,
             cantidad TEXT,
             organizador TEXT,
-            telefono TEXT
+            telefono TEXT,
+            estado TEXT DEFAULT 'pendiente'
         )
     ''')
 
@@ -43,13 +45,14 @@ def inicio():
     conn = sqlite3.connect('jugadores.db')
     c = conn.cursor()
 
-    c.execute("SELECT * FROM jugadores")
+    # Solo los aprobados
+    c.execute("SELECT * FROM jugadores WHERE estado='aprobado'")
     jugadores = c.fetchall()
 
-    c.execute("SELECT zona, COUNT(*) FROM jugadores GROUP BY zona")
+    c.execute("SELECT zona, COUNT(*) FROM jugadores WHERE estado='aprobado' GROUP BY zona")
     conteo = c.fetchall()
 
-    c.execute("SELECT * FROM torneos")
+    c.execute("SELECT * FROM torneos WHERE estado='aprobado'")
     torneos = c.fetchall()
 
     conn.close()
@@ -68,7 +71,7 @@ def registrar():
 
     conn = sqlite3.connect('jugadores.db')
     c = conn.cursor()
-    c.execute("INSERT INTO jugadores (nick, id_free, clan, nombre, zona, categoria, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    c.execute("INSERT INTO jugadores (nick, id_free, clan, nombre, zona, categoria, telefono, estado) VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')",
               (nick, id_free, clan, nombre, zona, categoria, telefono))
     conn.commit()
     conn.close()
@@ -87,12 +90,64 @@ def agregar_torneo():
 
     conn = sqlite3.connect('jugadores.db')
     c = conn.cursor()
-    c.execute("INSERT INTO torneos (nombre_torneo, premio, fecha, modalidad, cantidad, organizador, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    c.execute("INSERT INTO torneos (nombre_torneo, premio, fecha, modalidad, cantidad, organizador, telefono, estado) VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')",
               (nombre_torneo, premio, fecha, modalidad, cantidad, organizador, telefono))
     conn.commit()
     conn.close()
 
     return redirect(url_for('inicio'))
+
+# Panel admin
+@app.route('/admin')
+def admin():
+    conn = sqlite3.connect('jugadores.db')
+    c = conn.cursor()
+
+    c.execute("SELECT * FROM jugadores WHERE estado='pendiente'")
+    jugadores_pendientes = c.fetchall()
+
+    c.execute("SELECT * FROM torneos WHERE estado='pendiente'")
+    torneos_pendientes = c.fetchall()
+
+    conn.close()
+
+    return render_template('admin.html', jugadores=jugadores_pendientes, torneos=torneos_pendientes)
+
+@app.route('/aprobar_jugador/<int:id>')
+def aprobar_jugador(id):
+    conn = sqlite3.connect('jugadores.db')
+    c = conn.cursor()
+    c.execute("UPDATE jugadores SET estado='aprobado' WHERE id=?", (id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('admin'))
+
+@app.route('/rechazar_jugador/<int:id>')
+def rechazar_jugador(id):
+    conn = sqlite3.connect('jugadores.db')
+    c = conn.cursor()
+    c.execute("UPDATE jugadores SET estado='rechazado' WHERE id=?", (id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('admin'))
+
+@app.route('/aprobar_torneo/<int:id>')
+def aprobar_torneo(id):
+    conn = sqlite3.connect('jugadores.db')
+    c = conn.cursor()
+    c.execute("UPDATE torneos SET estado='aprobado' WHERE id=?", (id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('admin'))
+
+@app.route('/rechazar_torneo/<int:id>')
+def rechazar_torneo(id):
+    conn = sqlite3.connect('jugadores.db')
+    c = conn.cursor()
+    c.execute("UPDATE torneos SET estado='rechazado' WHERE id=?", (id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('admin'))
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
