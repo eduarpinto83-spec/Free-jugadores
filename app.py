@@ -1,16 +1,23 @@
 from flask import Flask, render_template, request, redirect, url_for, session
-import sqlite3
+import psycopg2
+import os
 
 app = Flask(__name__)
 app.secret_key = 'free_jugadores_2026'
 
+DATABASE_URL = os.environ.get('DATABASE_URL')
+
+def get_db():
+    conn = psycopg2.connect(DATABASE_URL)
+    return conn
+
 def init_db():
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
 
     c.execute('''
         CREATE TABLE IF NOT EXISTS jugadores (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             nick TEXT,
             id_free TEXT,
             clan TEXT,
@@ -24,7 +31,7 @@ def init_db():
 
     c.execute('''
         CREATE TABLE IF NOT EXISTS torneos (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             nombre_torneo TEXT,
             premio TEXT,
             fecha TEXT,
@@ -37,13 +44,14 @@ def init_db():
     ''')
 
     conn.commit()
+    c.close()
     conn.close()
 
 init_db()
 
 @app.route('/')
 def inicio():
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
 
     c.execute("SELECT * FROM jugadores WHERE estado='aprobado'")
@@ -55,6 +63,7 @@ def inicio():
     c.execute("SELECT * FROM torneos WHERE estado='aprobado'")
     torneos = c.fetchall()
 
+    c.close()
     conn.close()
 
     mensaje = session.pop('mensaje', None)
@@ -71,11 +80,12 @@ def registrar():
     categoria = request.form['categoria']
     telefono = request.form['telefono']
 
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
-    c.execute("INSERT INTO jugadores (nick, id_free, clan, nombre, zona, categoria, telefono, estado) VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')",
+    c.execute("INSERT INTO jugadores (nick, id_free, clan, nombre, zona, categoria, telefono, estado) VALUES (%s, %s, %s, %s, %s, %s, %s, 'pendiente')",
               (nick, id_free, clan, nombre, zona, categoria, telefono))
     conn.commit()
+    c.close()
     conn.close()
 
     session['mensaje'] = '✅ ¡Enviado! Tu registro está pendiente de aprobación por el administrador.'
@@ -91,11 +101,12 @@ def agregar_torneo():
     organizador = request.form['organizador']
     telefono = request.form['telefono']
 
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
-    c.execute("INSERT INTO torneos (nombre_torneo, premio, fecha, modalidad, cantidad, organizador, telefono, estado) VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')",
+    c.execute("INSERT INTO torneos (nombre_torneo, premio, fecha, modalidad, cantidad, organizador, telefono, estado) VALUES (%s, %s, %s, %s, %s, %s, %s, 'pendiente')",
               (nombre_torneo, premio, fecha, modalidad, cantidad, organizador, telefono))
     conn.commit()
+    c.close()
     conn.close()
 
     session['mensaje'] = '✅ ¡Enviado! Tu torneo está pendiente de aprobación por el administrador.'
@@ -103,7 +114,7 @@ def agregar_torneo():
 
 @app.route('/admin')
 def admin():
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
 
     c.execute("SELECT * FROM jugadores WHERE estado='pendiente'")
@@ -112,43 +123,48 @@ def admin():
     c.execute("SELECT * FROM torneos WHERE estado='pendiente'")
     torneos_pendientes = c.fetchall()
 
+    c.close()
     conn.close()
 
     return render_template('admin.html', jugadores=jugadores_pendientes, torneos=torneos_pendientes)
 
 @app.route('/aprobar_jugador/<int:id>')
 def aprobar_jugador(id):
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
-    c.execute("UPDATE jugadores SET estado='aprobado' WHERE id=?", (id,))
+    c.execute("UPDATE jugadores SET estado='aprobado' WHERE id=%s", (id,))
     conn.commit()
+    c.close()
     conn.close()
     return redirect(url_for('admin'))
 
 @app.route('/rechazar_jugador/<int:id>')
 def rechazar_jugador(id):
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
-    c.execute("UPDATE jugadores SET estado='rechazado' WHERE id=?", (id,))
+    c.execute("UPDATE jugadores SET estado='rechazado' WHERE id=%s", (id,))
     conn.commit()
+    c.close()
     conn.close()
     return redirect(url_for('admin'))
 
 @app.route('/aprobar_torneo/<int:id>')
 def aprobar_torneo(id):
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
-    c.execute("UPDATE torneos SET estado='aprobado' WHERE id=?", (id,))
+    c.execute("UPDATE torneos SET estado='aprobado' WHERE id=%s", (id,))
     conn.commit()
+    c.close()
     conn.close()
     return redirect(url_for('admin'))
 
 @app.route('/rechazar_torneo/<int:id>')
 def rechazar_torneo(id):
-    conn = sqlite3.connect('jugadores.db')
+    conn = get_db()
     c = conn.cursor()
-    c.execute("UPDATE torneos SET estado='rechazado' WHERE id=?", (id,))
+    c.execute("UPDATE torneos SET estado='rechazado' WHERE id=%s", (id,))
     conn.commit()
+    c.close()
     conn.close()
     return redirect(url_for('admin'))
 
