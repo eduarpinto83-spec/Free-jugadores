@@ -1,7 +1,8 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
 
 app = Flask(__name__)
+app.secret_key = 'free_jugadores_2026'
 
 def init_db():
     conn = sqlite3.connect('jugadores.db')
@@ -56,7 +57,7 @@ def inicio():
 
     conn.close()
 
-    mensaje = request.args.get('mensaje')
+    mensaje = session.pop('mensaje', None)
 
     return render_template('index.html', jugadores=jugadores, conteo=conteo, torneos=torneos, mensaje=mensaje)
 
@@ -77,7 +78,8 @@ def registrar():
     conn.commit()
     conn.close()
 
-    return redirect(url_for('inicio', mensaje='✅ ¡Enviado! Tu registro está pendiente de aprobación por el administrador.'))
+    session['mensaje'] = '✅ ¡Enviado! Tu registro está pendiente de aprobación por el administrador.'
+    return redirect(url_for('inicio'))
 
 @app.route('/agregar_torneo', methods=['POST'])
 def agregar_torneo():
@@ -96,7 +98,8 @@ def agregar_torneo():
     conn.commit()
     conn.close()
 
-    return redirect(url_for('inicio', mensaje='✅ ¡Enviado! Tu torneo está pendiente de aprobación por el administrador.'))
+    session['mensaje'] = '✅ ¡Enviado! Tu torneo está pendiente de aprobación por el administrador.'
+    return redirect(url_for('inicio'))
 
 @app.route('/admin')
 def admin():
