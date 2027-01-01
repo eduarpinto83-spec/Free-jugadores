@@ -45,7 +45,6 @@ def inicio():
     conn = sqlite3.connect('jugadores.db')
     c = conn.cursor()
 
-    # Solo los aprobados
     c.execute("SELECT * FROM jugadores WHERE estado='aprobado'")
     jugadores = c.fetchall()
 
@@ -57,7 +56,9 @@ def inicio():
 
     conn.close()
 
-    return render_template('index.html', jugadores=jugadores, conteo=conteo, torneos=torneos)
+    mensaje = request.args.get('mensaje')
+
+    return render_template('index.html', jugadores=jugadores, conteo=conteo, torneos=torneos, mensaje=mensaje)
 
 @app.route('/registrar', methods=['POST'])
 def registrar():
@@ -76,7 +77,7 @@ def registrar():
     conn.commit()
     conn.close()
 
-    return redirect(url_for('inicio'))
+    return redirect(url_for('inicio', mensaje='✅ ¡Enviado! Tu registro está pendiente de aprobación por el administrador.'))
 
 @app.route('/agregar_torneo', methods=['POST'])
 def agregar_torneo():
@@ -95,9 +96,8 @@ def agregar_torneo():
     conn.commit()
     conn.close()
 
-    return redirect(url_for('inicio'))
+    return redirect(url_for('inicio', mensaje='✅ ¡Enviado! Tu torneo está pendiente de aprobación por el administrador.'))
 
-# Panel admin
 @app.route('/admin')
 def admin():
     conn = sqlite3.connect('jugadores.db')
