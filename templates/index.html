@@ -61,9 +61,26 @@
             font-weight: bold;
             margin-bottom: 15px;
         }
+        .aviso {
+            background-color: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
     </style>
 </head>
 <body>
+    {% if mensaje %}
+        <div class="caja">
+            <div class="aviso">
+                {{ mensaje }}
+            </div>
+        </div>
+    {% endif %}
+
     <div class="caja">
         <h1>🎮 Free Jugadores</h1>
 
@@ -87,7 +104,7 @@
             </select>
 
             <input type="text" name="telefono" placeholder="📞 Teléfono" required>
-            <button type="submit">Registrarme</button>
+            <button type="submit">Enviar para aprobación</button>
         </form>
     </div>
 
@@ -109,7 +126,7 @@
             <input type="text" name="organizador" placeholder="👤 Organizador" required>
             <input type="text" name="telefono" placeholder="📞 Teléfono" required>
 
-            <button type="submit">Publicar Torneo</button>
+            <button type="submit">Enviar para aprobación</button>
         </form>
     </div>
 
